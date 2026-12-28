@@ -3,7 +3,7 @@ import { strict as assert } from 'node:assert'
 
 const project = 'public/TikTools-app'
 const live = process.env.STUDIO_LIVE === 'true'
-const base = live ? '/remakelive-studio/' : '/TikTools-app/'
+const base = live ? '/studio/' : '/TikTools-app/'
 const files = readdirSync(project, {recursive:true})
 assert.ok(files.includes('app/index.html') && files.includes('demo/index.html'))
 for (const channel of ['beta', 'stable']) {
@@ -19,14 +19,15 @@ if (live) {
   const missing = '<!doctype html><html lang="en"><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta name="robots" content="noindex,follow"><title>Page not found | RemakeLive Studio</title>' +
-    '<h1>Page not found</h1><a href="' + base + '">Open RemakeLive Studio</a></html>'
+    '<h1>Page not found</h1><a href="https://remakelive.stream' + base + '">Open RemakeLive Studio</a></html>'
   writeFileSync(project + '/404.html', missing)
   writeFileSync('public/404.html', missing)
-  // Stay on the same origin so signed-in tabs keep their browser storage.
+  // Keep interactive pages on the same origin so signed-in tabs keep their browser storage.
   for (const path of files.filter(file => file.endsWith('.html') && file !== '404.html')) {
-    const destination = base + path.split('/').map(encodeURIComponent).join('/').replace(/(^|\/)index\.html$/, '$1')
+    const suffix = path.split('/').map(encodeURIComponent).join('/').replace(/(^|\/)index\.html$/, '$1')
     const interactive = /^(app|demo)\//.test(path)
-    const canonical = 'https://remakelive.stream' + (/^landing\/(en\/)?index\.html$/.test(path) ? base : destination)
+    const destination = interactive ? '/remakelive-studio/' + suffix : 'https://remakelive.stream' + base + suffix
+    const canonical = 'https://remakelive.stream' + (/^landing\/(en\/)?index\.html$/.test(path) ? base : base + suffix)
     // Redirect even when the crawler skips scripts. Session and overlay URLs stay on this origin.
     const discovery = interactive
       ? '<meta name="robots" content="noindex,follow">'
