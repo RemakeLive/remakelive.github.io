@@ -1,0 +1,27 @@
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { strict as assert } from 'node:assert'
+
+const project = 'public/TikTools-app'
+const live = process.env.STUDIO_LIVE === 'true'
+const base = live ? '/remakelive-studio/' : '/TikTools-app/'
+const files = readdirSync(project, {recursive:true})
+assert.ok(files.includes('app/index.html') && files.includes('demo/index.html'))
+for (const channel of ['beta', 'stable']) {
+  for (const ext of ['json', 'json.sig']) {
+    assert.ok(readFileSync(project + '/updates/' + channel + '.' + ext).length)
+  }
+}
+writeFileSync('public/robots.txt', 'User-agent: *\nAllow: /\nSitemap: https://remakelive.stream' + base + 'sitemap.xml\n')
+writeFileSync('public/index.html', '<!doctype html><html lang="en"><meta charset="utf-8"><title>RemakeLive</title><h1>RemakeLive</h1><a href="https://remakelive.stream' + base + '">RemakeLive Studio</a></html>')
+if (live) {
+  // Stay on the same origin so signed-in tabs keep their browser storage.
+  for (const path of files.filter(file => file.endsWith('.html') && file !== '404.html')) {
+    const destination = base + path.split('/').map(encodeURIComponent).join('/').replace(/(^|\/)index\.html$/, '$1')
+    writeFileSync(project + '/' + path, `<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="robots" content="noindex,follow"><meta name="referrer" content="no-referrer">
+<title>RemakeLive Studio</title>
+<script>location.replace(${JSON.stringify(destination)} + location.search + location.hash)</script>
+<a href="${destination}">Open RemakeLive Studio</a></html>`)
+  }
+  assert.match(readFileSync(project + '/app/index.html','utf8'), /remakelive-studio\/app\//)
+}
