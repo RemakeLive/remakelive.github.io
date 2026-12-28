@@ -10,3 +10,7 @@ clients using cached HTML. Each project still publishes its own Pages site.
 
 The live build drops the archived sitemap. Both 404 pages are excluded from
 indexing and link to Studio. The root robots file points at the current sitemap.
+
+Public landing and documentation pages advertise the canonical Studio URL and
+provide an immediate HTML redirect when JavaScript is off. App, overlay and demo
+links stay on the original host, with queries and fragments handled in the browser.

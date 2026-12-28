@@ -25,11 +25,29 @@ if (live) {
   // Stay on the same origin so signed-in tabs keep their browser storage.
   for (const path of files.filter(file => file.endsWith('.html') && file !== '404.html')) {
     const destination = base + path.split('/').map(encodeURIComponent).join('/').replace(/(^|\/)index\.html$/, '$1')
+    const interactive = /^(app|demo)\//.test(path)
+    const canonical = 'https://remakelive.stream' + (/^landing\/(en\/)?index\.html$/.test(path) ? base : destination)
+    // Redirect even when the crawler skips scripts. Session and overlay URLs stay on this origin.
+    const discovery = interactive
+      ? '<meta name="robots" content="noindex,follow">'
+      : `<link rel="canonical" href="${canonical}"><noscript><meta http-equiv="refresh" content="0;url=${canonical}"></noscript>`
     writeFileSync(project + '/' + path, `<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="robots" content="noindex,follow"><meta name="referrer" content="no-referrer">
+${discovery}<meta name="referrer" content="no-referrer">
 <title>RemakeLive Studio</title>
 <script>location.replace(${JSON.stringify(destination)} + location.search + location.hash)</script>
 <a href="${destination}">Open RemakeLive Studio</a></html>`)
   }
-  assert.match(readFileSync(project + '/app/index.html','utf8'), /remakelive-studio\/app\//)
+  for (const page of ['app/index.html', 'app/overlay.html', 'demo/index.html']) {
+    const redirect = readFileSync(project + '/' + page, 'utf8')
+    assert.match(redirect, /noindex,follow/)
+    assert.doesNotMatch(redirect, /https:|refresh/)
+    assert.ok(redirect.includes('location.search + location.hash'))
+  }
+  for (const page of ['index.html', 'landing/en/index.html', 'es/user/live/feed.html']) {
+    const redirect = readFileSync(project + '/' + page, 'utf8')
+    const target = 'https://remakelive.stream' + base + (page.endsWith('index.html') ? '' : page)
+    assert.ok(redirect.includes(`rel="canonical" href="${target}"`))
+    assert.ok(redirect.includes(`http-equiv="refresh" content="0;url=${target}"`))
+    assert.doesNotMatch(redirect, /noindex/)
+  }
 }
