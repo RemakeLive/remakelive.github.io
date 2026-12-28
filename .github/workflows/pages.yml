@@ -16,7 +16,7 @@ jobs:
       - name: Read the last Pages publication under the original name
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
-          repository: ${{ vars.STUDIO_LIVE == 'true' && 'RemakeLive/remakelive-studio' || 'RemakeLive/TikTools-app' }}
+          repository: RemakeLive/remakelive-studio
           ref: f733ccfd1c56947786049848e6cca10e1f4e5af4
           path: snapshot
           persist-credentials: false

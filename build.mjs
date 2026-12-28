@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { unlinkSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
 
 const project = 'public/TikTools-app'
@@ -14,6 +14,14 @@ for (const channel of ['beta', 'stable']) {
 writeFileSync('public/robots.txt', 'User-agent: *\nAllow: /\nSitemap: https://remakelive.stream' + base + 'sitemap.xml\n')
 writeFileSync('public/index.html', '<!doctype html><html lang="en"><meta charset="utf-8"><title>RemakeLive</title><h1>RemakeLive</h1><a href="https://remakelive.stream' + base + '">RemakeLive Studio</a></html>')
 if (live) {
+  // The archived sitemap only advertises retired addresses.
+  unlinkSync(project + '/sitemap.xml')
+  const missing = '<!doctype html><html lang="en"><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta name="robots" content="noindex,follow"><title>Page not found | RemakeLive Studio</title>' +
+    '<h1>Page not found</h1><a href="' + base + '">Open RemakeLive Studio</a></html>'
+  writeFileSync(project + '/404.html', missing)
+  writeFileSync('public/404.html', missing)
   // Stay on the same origin so signed-in tabs keep their browser storage.
   for (const path of files.filter(file => file.endsWith('.html') && file !== '404.html')) {
     const destination = base + path.split('/').map(encodeURIComponent).join('/').replace(/(^|\/)index\.html$/, '$1')
