@@ -7,3 +7,6 @@ this repository. With the repository variable `STUDIO_LIVE=true`, run the workfl
 to replace legacy HTML entry points with same-origin links to RemakeLive Studio.
 Queries and fragments stay in the browser. The old assets remain available for
 clients using cached HTML. Each project still publishes its own Pages site.
+
+The live build drops the archived sitemap. Both 404 pages are excluded from
+indexing and link to Studio. The root robots file points at the current sitemap.
