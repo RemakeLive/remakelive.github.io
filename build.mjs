@@ -1,4 +1,4 @@
-import { unlinkSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { cpSync, unlinkSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
 
 const project = 'public/TikTools-app'
@@ -12,7 +12,7 @@ for (const channel of ['beta', 'stable']) {
   }
 }
 writeFileSync('public/robots.txt', 'User-agent: *\nAllow: /\nSitemap: https://remakelive.stream' + base + 'sitemap.xml\n')
-writeFileSync('public/index.html', '<!doctype html><html lang="en"><meta charset="utf-8"><title>RemakeLive</title><h1>RemakeLive</h1><a href="https://remakelive.stream' + base + '">RemakeLive Studio</a></html>')
+cpSync('dist', 'public', { recursive: true })
 if (live) {
   // The archived sitemap only advertises retired addresses.
   unlinkSync(project + '/sitemap.xml')

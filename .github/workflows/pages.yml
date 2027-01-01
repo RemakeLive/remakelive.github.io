@@ -13,6 +13,8 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
+      - run: npm ci --allow-remote=root
+      - run: npm run build
       - name: Read the last Pages publication under the original name
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
